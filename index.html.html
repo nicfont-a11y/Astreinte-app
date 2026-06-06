@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1428A0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Astreinte">
+<meta name="description" content="Gestion des astreintes professionnelles">
+<title>Astreinte</title>
+
+<!-- Manifest inline via JS (pour fichier unique) -->
+<script>
+const manifestData = {
+  name: "Astreinte PRO",
+  short_name: "Astreinte",
+  description: "Gestion des astreintes professionnelles",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#F7F8FA",
+  theme_color: "#1428A0",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%231428A0'/%3E%3Cpath d='M60 96a36 36 0 1 1 72 0 36 36 0 0 1-72 0zm36-52a8 8 0 0 1 8 8v8a8 8 0 0 1-16 0v-8a8 8 0 0 1 8-8zm0 88a8 8 0 0 1 8 8v8a8 8 0 0 1-16 0v-8a8 8 0 0 1 8-8zm52-36a8 8 0 0 1 0 16h-8a8 8 0 0 1 0-16h8zm-88 0a8 8 0 0 1 0 16h-8a8 8 0 0 1 0-16h8z' fill='white'/%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%231428A0'/%3E%3Cpath d='M160 256a96 96 0 1 1 192 0 96 96 0 0 1-192 0zm96-140a20 20 0 0 1 20 20v20a20 20 0 0 1-40 0v-20a20 20 0 0 1 20-20zm0 240a20 20 0 0 1 20 20v20a20 20 0 0 1-40 0v-20a20 20 0 0 1 20-20zm140-96a20 20 0 0 1 0 40h-20a20 20 0 0 1 0-40h20zm-240 0a20 20 0 0 1 0 40h-20a20 20 0 0 1 0-40h20z' fill='white'/%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type:"application/json"});
+const manifestURL = URL.createObjectURL(blob);
+document.write('<link rel="manifest" href="'+manifestURL+'">');
+</script>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: 'Segoe UI', 'Roboto', 'Noto Sans', sans-serif;
+  background: #F7F8FA;
+  color: #1C1C1C;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --blue: #1428A0;
+  --blue-mid: #2565E8;
+  --blue-light: #E8EEFF;
+  --blue-pale: #F0F3FF;
+  --surface: #FFFFFF;
+  --surface2: #F7F8FA;
+  --border: rgba(0,0,0,0.08);
+  --text1: #1C1C1C;
+  --text2: #5A5A72;
+  --text3: #9898B0;
+  --green: #00A76F;
+  --amber: #F59E0B;
+  --red: #E53E3E;
+}
+
+.phone {
+  max-width: 480px;
+  margin: 0 auto;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface2);
+}
+
+.topbar {
+  background: var(--blue);
+  color: white;
+  padding: 44px 16px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.topbar-icon-box {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+
+.topbar-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; flex: 1; }
+.topbar-sub { font-size: 12px; opacity: 0.72; }
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 72px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: 16px;
+  margin: 12px 14px;
+  padding: 16px;
+  border: 0.5px solid var(--border);
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 12px;
+}
+
+.month-nav {
+  background: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  flex-shrink: 0;
+}
+
+.month-nav span { color: white; font-size: 15px; font-weight: 600; }
+
+.month-btn {
+  background: rgba(255,255,255,0.18);
+  border: none;
+  color: white;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero-amount { font-size: 36px; font-weight: 800; color: var(--blue); letter-spacing: -1px; line-height: 1; margin-bottom: 4px; }
+.hero-label { font-size: 12px; color: var(--text3); }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat-item { background: var(--blue-pale); border-radius: 10px; padding: 10px 12px; }
+.stat-label { font-size: 10px; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+.stat-val { font-size: 20px; font-weight: 700; color: var(--blue); }
+.stat-unit { font-size: 10px; font-weight: 500; color: var(--text2); margin-left: 2px; }
+
+.annee-badge { background: var(--blue-light); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+.annee-label { font-size: 12px; color: var(--text2); font-weight: 500; }
+.annee-val { font-size: 22px; font-weight: 800; color: var(--blue); }
+
+.history-item { border-bottom: 0.5px solid var(--border); padding: 10px 0; display: flex; align-items: center; gap: 10px; }
+.history-item:last-child { border-bottom: none; }
+.month-dot { width: 36px; height: 36px; background: var(--blue-light); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--blue); flex-shrink: 0; }
+.history-name { font-size: 13px; font-weight: 600; color: var(--text1); }
+.history-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.history-amount { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface);
+  border-top: 0.5px solid var(--border);
+  display: flex;
+  padding: 6px 0 env(safe-area-inset-bottom, 10px);
+  z-index: 100;
+}
+
+.nav-btn {
+  flex: 1;
+  border: none;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 6px 0;
+  color: var(--text3);
+  font-size: 10px;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+
+.nav-btn .icon { font-size: 22px; }
+.nav-btn.active { color: var(--blue); }
+
+.page { display: none; }
+.page.active { display: block; }
+
+input, select {
+  width: 100%;
+  background: var(--surface2);
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 13px;
+  font-size: 16px;
+  color: var(--text1);
+  margin-bottom: 8px;
+  outline: none;
+  -webkit-appearance: none;
+  transition: border-color 0.15s;
+}
+
+input:focus { border-color: var(--blue-mid); }
+
+.input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.input-row input { margin-bottom: 0; }
+.input-label { font-size: 11px; font-weight: 600; color: var(--text2); margin-bottom: 4px; margin-top: 6px; }
+
+.btn-primary {
+  width: 100%;
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 15px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 6px;
+  letter-spacing: -0.2px;
+}
+
+.btn-primary:active { opacity: 0.85; }
+
+.entry-item { border-bottom: 0.5px solid var(--border); padding: 12px 0; }
+.entry-item:last-child { border-bottom: none; }
+.entry-date { font-size: 11px; color: var(--text3); font-weight: 500; margin-bottom: 5px; }
+.entry-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 7px; }
+.chip { background: var(--blue-pale); color: var(--blue); font-size: 11px; font-weight: 600; border-radius: 6px; padding: 3px 9px; }
+.entry-total { font-size: 14px; font-weight: 700; color: var(--blue); }
+.entry-actions { display: flex; gap: 6px; margin-top: 6px; }
+.btn-sm { border: none; border-radius: 8px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.btn-edit { background: var(--blue-light); color: var(--blue); }
+.btn-del { background: #FEE2E2; color: var(--red); }
+
+.taux-field { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 0.5px solid var(--border); }
+.taux-field:last-child { border-bottom: none; }
+.taux-name { font-size: 14px; font-weight: 500; color: var(--text1); display: flex; align-items: center; gap: 8px; }
+.taux-icon { font-size: 18px; }
+.taux-input { width: 90px; margin-bottom: 0; text-align: right; font-weight: 700; color: var(--blue); font-size: 16px; }
+
+.result-big { text-align: center; padding: 10px 0 4px; }
+.result-num { font-size: 38px; font-weight: 800; color: var(--blue); letter-spacing: -1px; }
+.result-unit { font-size: 14px; color: var(--text2); font-weight: 500; }
+
+.impot-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 0.5px solid var(--border); }
+.impot-row:last-child { border-bottom: none; }
+.impot-label { font-size: 14px; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+.impot-val { font-size: 16px; font-weight: 700; color: var(--text1); }
+
+.detail-mois { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; }
+.detail-mois:last-child { border-bottom: none; }
+.detail-mois-name { color: var(--text2); }
+.detail-mois-h { font-weight: 700; color: var(--blue); }
+
+.empty-state { text-align: center; padding: 32px 0; color: var(--text3); font-size: 13px; }
+
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1C1C1C;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: 999;
+  white-space: nowrap;
+}
+
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-icon-box">⚡</div>
+    <div>
+      <div class="topbar-title">Astreinte PRO</div>
+      <div class="topbar-sub" id="topbar-date"></div>
+    </div>
+    <div style="margin-left:auto;opacity:0.7;font-size:13px" id="topbar-version">v1.0</div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" id="main-content">
+
+    <!-- PAGE ACCUEIL -->
+    <div id="page-accueil" class="page active">
+      <div class="month-nav">
+        <button class="month-btn" onclick="changerMois(-1)">‹</button>
+        <span id="mois-label" onclick="resetMois()"></span>
+        <button class="month-btn" onclick="changerMois(1)">›</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Total du mois</div>
+        <div class="hero-amount" id="total-mois">0,00 €</div>
+        <div class="hero-label">Montant brut calculé</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Détail du mois</div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-label">Jour</div>
+            <div class="stat-val" id="s-jour">0<span class="stat-unit">h</span></div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Nuit</div>
+            <div class="stat-val" id="s-nuit">0<span class="stat-unit">h</span></div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Dimanche</div>
+            <div class="stat-val" id="s-dim">0<span class="stat-unit">h</span></div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Trajets</div>
+            <div class="stat-val" id="s-trajet">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Total année</div>
+        <div class="annee-badge">
+          <span class="annee-label" id="annee-label"></span>
+          <span class="annee-val" id="total-annee">0,00 €</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Historique mensuel</div>
+        <div id="historique"></div>
+      </div>
+    </div>
+
+    <!-- PAGE ASTREINTES -->
+    <div id="page-astreintes" class="page">
+      <div class="card">
+        <div class="card-title">Nouvelle astreinte</div>
+        <div class="input-label">Date</div>
+        <input type="date" id="inp-date">
+        <div class="input-row">
+          <div>
+            <div class="input-label">Heures Jour</div>
+            <input type="number" id="inp-jour" placeholder="0" min="0" step="0.5">
+          </div>
+          <div>
+            <div class="input-label">Heures Nuit</div>
+            <input type="number" id="inp-nuit" placeholder="0" min="0" step="0.5">
+          </div>
+        </div>
+        <div class="input-row" style="margin-top:6px">
+          <div>
+            <div class="input-label">Heures Dim.</div>
+            <input type="number" id="inp-dim" placeholder="0" min="0" step="0.5">
+          </div>
+          <div>
+            <div class="input-label">Prime (nb)</div>
+            <input type="number" id="inp-prime" placeholder="0" min="0">
+          </div>
+        </div>
+        <div style="margin-top:6px">
+          <div class="input-label">Trajets</div>
+          <input type="number" id="inp-trajet" placeholder="0" min="0">
+        </div>
+        <button class="btn-primary" onclick="ajouter()">+ Ajouter l'astreinte</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Entrées récentes</div>
+        <div id="liste-entrees"><div class="empty-state">Aucune astreinte enregistrée</div></div>
+      </div>
+    </div>
+
+    <!-- PAGE TAUX -->
+    <div id="page-taux" class="page">
+      <div class="card">
+        <div class="card-title">Taux horaires (€)</div>
+        <div class="taux-field">
+          <span class="taux-name"><span class="taux-icon">☀️</span>Jour</span>
+          <input type="number" class="taux-input" id="t-jour">
+        </div>
+        <div class="taux-field">
+          <span class="taux-name"><span class="taux-icon">🌙</span>Nuit</span>
+          <input type="number" class="taux-input" id="t-nuit">
+        </div>
+        <div class="taux-field">
+          <span class="taux-name"><span class="taux-icon">📅</span>Dimanche</span>
+          <input type="number" class="taux-input" id="t-dim">
+        </div>
+        <div class="taux-field">
+          <span class="taux-name"><span class="taux-icon">⭐</span>Prime</span>
+          <input type="number" class="taux-input" id="t-prime">
+        </div>
+        <div class="taux-field">
+          <span class="taux-name"><span class="taux-icon">🚗</span>Trajet</span>
+          <input type="number" class="taux-input" id="t-trajet">
+        </div>
+        <button class="btn-primary" onclick="saveTaux()" style="margin-top:14px">Enregistrer les taux</button>
+      </div>
+    </div>
+
+    <!-- PAGE FORFAIT -->
+    <div id="page-forfait" class="page">
+      <div class="card">
+        <div class="card-title">Calcul forfait annuel</div>
+        <div class="input-label">Année</div>
+        <input type="number" id="f-annee" placeholder="2025">
+        <button class="btn-primary" onclick="calcForfait()">Calculer</button>
+      </div>
+      <div class="card" id="forfait-result" style="display:none">
+        <div class="card-title">Détail par mois</div>
+        <div id="forfait-detail"></div>
+        <div class="result-big" style="margin-top:12px;border-top:0.5px solid var(--border);padding-top:14px">
+          <div class="result-num" id="forfait-total">0</div>
+          <div class="result-unit">heures au forfait</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE IMPOTS -->
+    <div id="page-impots" class="page">
+      <div class="card">
+        <div class="card-title">Récapitulatif fiscal</div>
+        <div class="input-label">Année</div>
+        <input type="number" id="i-annee" placeholder="2025">
+        <button class="btn-primary" onclick="calcImpots()">Calculer</button>
+      </div>
+      <div class="card" id="impots-result" style="display:none">
+        <div class="card-title">Données déclaratives</div>
+        <div class="impot-row">
+          <span class="impot-label">⏱ Heures totales</span>
+          <span class="impot-val" id="imp-h">0 h</span>
+        </div>
+        <div class="impot-row">
+          <span class="impot-label">🚗 Trajets</span>
+          <span class="impot-val" id="imp-t">0</span>
+        </div>
+        <div class="impot-row">
+          <span class="impot-label">📆 Jours d'astreinte</span>
+          <span class="impot-val" id="imp-j">0</span>
+        </div>
+        <div class="impot-row">
+          <span class="impot-label">💶 Montant total</span>
+          <span class="impot-val" id="imp-e" style="color:var(--blue)">0,00 €</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="btn-accueil" onclick="nav('accueil')">
+      <span class="icon">🏠</span><span>Accueil</span>
+    </button>
+    <button class="nav-btn" id="btn-astreintes" onclick="nav('astreintes')">
+      <span class="icon">➕</span><span>Saisie</span>
+    </button>
+    <button class="nav-btn" id="btn-taux" onclick="nav('taux')">
+      <span class="icon">⚙️</span><span>Taux</span>
+    </button>
+    <button class="nav-btn" id="btn-forfait" onclick="nav('forfait')">
+      <span class="icon">🧮</span><span>Forfait</span>
+    </button>
+    <button class="nav-btn" id="btn-impots" onclick="nav('impots')">
+      <span class="icon">🧾</span><span>Impôts</span>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Data ──────────────────────────────────────────
+const moisList  = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const moisCourts= ["Jan","Fév","Mar","Avr","Mai","Jun","Jul","Aoû","Sep","Oct","Nov","Déc"];
+
+let data = [];
+let taux = {jour:45, nuit:55, dim:60, prime:30, trajet:15};
+let moisOffset = 0;
+
+try { data = JSON.parse(localStorage.getItem("astreintes") || "[]"); } catch(e){}
+try { taux = JSON.parse(localStorage.getItem("taux") || JSON.stringify(taux)); } catch(e){}
+
+// ── Helpers ───────────────────────────────────────
+function fmt(n){ return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+" €"; }
+
+function calcEntry(a){
+  return a.jour*(a.tJour??taux.jour)
+       + a.nuit*(a.tNuit??taux.nuit)
+       + a.dim *(a.tDim ??taux.dim)
+       + a.prime*(a.tPrime??taux.prime)
+       + a.trajet*(a.tTrajet??taux.trajet);
+}
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+function save(){
+  try { localStorage.setItem("astreintes", JSON.stringify(data)); } catch(e){}
+}
+
+// ── Navigation ────────────────────────────────────
+function nav(p){
+  document.querySelectorAll(".page").forEach(e=>e.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(e=>e.classList.remove("active"));
+  document.getElementById("page-"+p).classList.add("active");
+  document.getElementById("btn-"+p).classList.add("active");
+  document.getElementById("main-content").scrollTop = 0;
+  if(p==="accueil")   { updateAccueil(); }
+  if(p==="astreintes"){ renderListe(); }
+  if(p==="taux")      { loadTaux(); }
+}
+
+// ── Accueil ───────────────────────────────────────
+function updateAccueil(){
+  const now = new Date();
+  const cur = new Date(now.getFullYear(), now.getMonth()+moisOffset, 1);
+  const an   = cur.getFullYear().toString();
+  const mois = moisList[cur.getMonth()];
+
+  document.getElementById("mois-label").textContent = mois+" "+an;
+  document.getElementById("annee-label").textContent = "Année "+an;
+
+  let j=0,n=0,d=0,p=0,t=0,totalM=0,totalA=0;
+  const groupes={};
+
+  data.forEach(a=>{
+    const val = calcEntry(a);
+    if(a.annee===an){
+      totalA += val;
+      if(!groupes[a.mois]) groupes[a.mois]={total:0,j:0,n:0,d:0,p:0,t:0};
+      groupes[a.mois].total += val;
+      groupes[a.mois].j += a.jour;
+      groupes[a.mois].n += a.nuit;
+      groupes[a.mois].d += a.dim;
+      groupes[a.mois].t += a.trajet;
+      if(a.mois===mois){
+        j+=a.jour; n+=a.nuit; d+=a.dim; p+=a.prime; t+=a.trajet; totalM+=val;
+      }
+    }
+  });
+
+  document.getElementById("total-mois").textContent = fmt(totalM);
+  document.getElementById("total-annee").textContent = fmt(totalA);
+  document.getElementById("s-jour").innerHTML  = j+'<span class="stat-unit">h</span>';
+  document.getElementById("s-nuit").innerHTML  = n+'<span class="stat-unit">h</span>';
+  document.getElementById("s-dim").innerHTML   = d+'<span class="stat-unit">h</span>';
+  document.getElementById("s-trajet").textContent = t;
+
+  let html = "";
+  for(const m of moisList){
+    if(groupes[m]){
+      const g = groupes[m];
+      const mi = moisList.indexOf(m);
+      html += `<div class="history-item">
+        <div class="month-dot">${moisCourts[mi]}</div>
+        <div>
+          <div class="history-name">${m}</div>
+          <div class="history-sub">J:${g.j}h  N:${g.n}h  D:${g.d}h  T:${g.t}</div>
+        </div>
+        <div class="history-amount">${fmt(g.total)}</div>
+      </div>`;
+    }
+  }
+  document.getElementById("historique").innerHTML = html || '<div class="empty-state">Aucune donnée pour cette année</div>';
+}
+
+function changerMois(s){ moisOffset += s; updateAccueil(); }
+function resetMois(){ moisOffset = 0; updateAccueil(); }
+
+// ── Astreintes ────────────────────────────────────
+function ajouter(){
+  const dv = document.getElementById("inp-date").value;
+  if(!dv){ showToast("⚠️ Veuillez sélectionner une date"); return; }
+  const d = new Date(dv+"T00:00:00");
+  data.push({
+    annee : d.getFullYear().toString(),
+    mois  : moisList[d.getMonth()],
+    date  : dv,
+    jour  : parseFloat(document.getElementById("inp-jour").value)||0,
+    nuit  : parseFloat(document.getElementById("inp-nuit").value)||0,
+    dim   : parseFloat(document.getElementById("inp-dim").value)||0,
+    prime : parseFloat(document.getElementById("inp-prime").value)||0,
+    trajet: parseFloat(document.getElementById("inp-trajet").value)||0,
+    tJour :taux.jour, tNuit:taux.nuit, tDim:taux.dim, tPrime:taux.prime, tTrajet:taux.trajet
+  });
+  save();
+  ["inp-date","inp-jour","inp-nuit","inp-dim","inp-prime","inp-trajet"].forEach(id=>{document.getElementById(id).value="";});
+  showToast("✓ Astreinte ajoutée");
+  renderListe();
+}
+
+function renderListe(){
+  const sorted = data.map((a,i)=>({...a,i})).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(!sorted.length){
+    document.getElementById("liste-entrees").innerHTML='<div class="empty-state">Aucune astreinte enregistrée</div>';
+    return;
+  }
+  document.getElementById("liste-entrees").innerHTML = sorted.map(a=>`
+    <div class="entry-item">
+      <div class="entry-date">${new Date(a.date+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
+      <div class="entry-chips">
+        ${a.jour  ? `<span class="chip">Jour ${a.jour}h</span>` :""}
+        ${a.nuit  ? `<span class="chip">Nuit ${a.nuit}h</span>` :""}
+        ${a.dim   ? `<span class="chip">Dim. ${a.dim}h</span>`  :""}
+        ${a.prime ? `<span class="chip">Prime ×${a.prime}</span>`:""}
+        ${a.trajet? `<span class="chip">Trajets ×${a.trajet}</span>`:""}
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="entry-total">${fmt(calcEntry(a))}</div>
+        <div class="entry-actions">
+          <button class="btn-sm btn-edit" onclick="modifier(${a.i})">Modifier</button>
+          <button class="btn-sm btn-del"  onclick="supprimer(${a.i})">Supprimer</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function modifier(i){
+  const a = data[i];
+  document.getElementById("inp-date").value  = a.date;
+  document.getElementById("inp-jour").value  = a.jour;
+  document.getElementById("inp-nuit").value  = a.nuit;
+  document.getElementById("inp-dim").value   = a.dim;
+  document.getElementById("inp-prime").value = a.prime;
+  document.getElementById("inp-trajet").value= a.trajet;
+  data.splice(i,1);
+  save();
+  renderListe();
+  document.getElementById("main-content").scrollTop = 0;
+}
+
+function supprimer(i){
+  if(!confirm("Supprimer cette astreinte ?")) return;
+  data.splice(i,1);
+  save();
+  renderListe();
+  showToast("🗑 Astreinte supprimée");
+}
+
+// ── Taux ──────────────────────────────────────────
+function loadTaux(){
+  document.getElementById("t-jour").value   = taux.jour;
+  document.getElementById("t-nuit").value   = taux.nuit;
+  document.getElementById("t-dim").value    = taux.dim;
+  document.getElementById("t-prime").value  = taux.prime;
+  document.getElementById("t-trajet").value = taux.trajet;
+}
+
+function saveTaux(){
+  taux = {
+    jour  : parseFloat(document.getElementById("t-jour").value)  ||45,
+    nuit  : parseFloat(document.getElementById("t-nuit").value)  ||55,
+    dim   : parseFloat(document.getElementById("t-dim").value)   ||60,
+    prime : parseFloat(document.getElementById("t-prime").value) ||30,
+    trajet: parseFloat(document.getElementById("t-trajet").value)||15
+  };
+  try{ localStorage.setItem("taux", JSON.stringify(taux)); }catch(e){}
+  showToast("✓ Taux enregistrés");
+}
+
+// ── Forfait ───────────────────────────────────────
+function calcForfait(){
+  const an = document.getElementById("f-annee").value;
+  if(!an) return;
+  let total=0;
+  const dates={}, moisTotal={};
+  data.forEach(a=>{
+    if(a.annee!==an || dates[a.date]) return;
+    dates[a.date]=true;
+    const d=new Date(a.date+"T00:00:00");
+    const js=d.getDay(), mi=d.getMonth(), j=d.getDate();
+    const mois=moisList[mi];
+    const weekend=(js===0||js===6);
+    const special=(mi===6&&j>=14)||(mi===7&&j<=15)||(mi===11&&j>=24);
+    const h=special?(weekend?8:4.33):(weekend?6:3.25);
+    total+=h;
+    if(!moisTotal[mois]) moisTotal[mois]=0;
+    moisTotal[mois]+=h;
+  });
+  let html="";
+  moisList.forEach(m=>{
+    if(moisTotal[m]) html+=`<div class="detail-mois"><span class="detail-mois-name">${m}</span><span class="detail-mois-h">${moisTotal[m].toFixed(2)} h</span></div>`;
+  });
+  document.getElementById("forfait-detail").innerHTML = html||'<div class="empty-state">Aucune donnée pour cette année</div>';
+  document.getElementById("forfait-total").textContent = total.toFixed(2);
+  document.getElementById("forfait-result").style.display = "block";
+}
+
+// ── Impôts ────────────────────────────────────────
+function calcImpots(){
+  const an=document.getElementById("i-annee").value;
+  if(!an) return;
+  let h=0,t=0,e=0;
+  const jours={};
+  data.forEach(a=>{
+    if(a.annee!==an) return;
+    h+=a.jour+a.nuit+a.dim;
+    t+=a.trajet;
+    e+=calcEntry(a);
+    jours[a.date]=1;
+  });
+  document.getElementById("imp-h").textContent = h+" h";
+  document.getElementById("imp-t").textContent = t;
+  document.getElementById("imp-j").textContent = Object.keys(jours).length;
+  document.getElementById("imp-e").textContent = fmt(e);
+  document.getElementById("impots-result").style.display="block";
+}
+
+// ── Service Worker ────────────────────────────────
+if('serviceWorker' in navigator){
+  const swCode = `
+const CACHE='astreinte-v1';
+const ASSETS=['/'];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));
+  self.skipWaiting();
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener('fetch',e=>{
+  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('/'))));
+});`;
+  const swBlob = new Blob([swCode],{type:'application/javascript'});
+  const swURL  = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL).catch(()=>{});
+}
+
+// ── Init ──────────────────────────────────────────
+window.addEventListener('DOMContentLoaded',()=>{
+  const now = new Date();
+  document.getElementById("topbar-date").textContent =
+    now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById("f-annee").value = now.getFullYear();
+  document.getElementById("i-annee").value = now.getFullYear();
+  loadTaux();
+  updateAccueil();
+});
+</script>
+</body>
+</html>
